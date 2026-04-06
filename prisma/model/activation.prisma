@@ -1,0 +1,13 @@
+model Activation {
+  id          String    @id @default(cuid())
+  email       String
+  promoCodeId String    @map("promo_code_id")
+  activatedAt DateTime  @default(now()) @map("activated_at")
+  promoCode   PromoCode @relation(fields: [promoCodeId], references: [id], onDelete: Cascade)
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+
+  @@unique([email, promoCodeId])
+  @@index([promoCodeId])
+  @@map("activations")
+}

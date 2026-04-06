@@ -15,13 +15,13 @@ case "$action" in
       exit 1
     fi
 
-    npx prisma migrate dev --name "$migration_name"
-    npx prisma generate
+    pnpm dlx prisma migrate dev --name "$migration_name"
+    pnpm dlx prisma generate
     ;;
 
   2)
-    npx prisma migrate deploy
-    npx prisma generate
+    pnpm dlx prisma migrate deploy
+    pnpm dlx prisma generate
     ;;
 
   *)

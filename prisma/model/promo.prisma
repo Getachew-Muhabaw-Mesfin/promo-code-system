@@ -1,0 +1,13 @@
+model PromoCode {
+  id              String   @id @default(cuid())
+  code            String   @unique
+  discount        Int // percentage 1-100
+  activationLimit Int      @map("activation_limit")
+  expiresAt       DateTime @map("expires_at")
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  activations Activation[]
+
+  @@map("promo_codes")
+}
