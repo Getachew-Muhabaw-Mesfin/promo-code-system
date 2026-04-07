@@ -85,7 +85,7 @@ export class PromoCodesService {
 
     return {
       items: entities,
-      meta: {
+      pagination: {
         total,
         page,
         limit,

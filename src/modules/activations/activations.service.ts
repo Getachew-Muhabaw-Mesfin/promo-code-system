@@ -120,7 +120,7 @@ export class ActivationsService {
 
     return {
       items: records.map((r) => new ActivationEntity(r)),
-      meta: {
+      pagination: {
         total,
         page,
         limit,

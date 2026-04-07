@@ -27,8 +27,10 @@ async function bootstrap() {
     }),
   );
   const config = new DocumentBuilder()
-    .setTitle('PROMO_CODE_SYSTEM_REST_API')
-    .setDescription('The promo code system API description')
+    .setTitle('PROMO CODE SYSTEM REST API')
+    .setDescription(
+      'API documentation for the Promo Code System, built with NestJS and Prisma ORM. This API allows you to create, manage, and activate promo codes with various constraints and features.',
+    )
     .setVersion('1.0')
     .addTag('promo-codes')
     .build();

@@ -82,7 +82,11 @@ describe('ActivationsService', () => {
     const dto = { email: 'user@example.com', code: 'SAVE25' };
 
     const setupTx = () => {
-      mockPrisma.$transaction.mockImplementation(async (fn: any) => fn(mockTx));
+      mockPrisma.$transaction.mockImplementation(
+        async <T>(fn: (tx: typeof mockTx) => Promise<T>): Promise<T> => {
+          return fn(mockTx);
+        },
+      );
     };
 
     it('activates a promo code successfully', async () => {
@@ -172,7 +176,7 @@ describe('ActivationsService', () => {
       const result = await service.findAll({ page: 1, limit: 10 });
 
       expect(result.items).toHaveLength(2);
-      expect(result.meta.total).toBe(2);
+      expect(result.pagination.total).toBe(2);
     });
 
     it('filters by email', async () => {

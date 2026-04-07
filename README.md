@@ -97,7 +97,6 @@ promo-code-system/
 │   └── promo-code.entity.spec.ts          # Unit tests for entity derived fields
 ├── .env.example                           # Environment variable template
 ├── docker-compose.yml                     # Production Docker Compose
-├── docker-compose.dev.yml                 # Dev overlay (hot reload)
 ├── Dockerfile                             # Multi-stage build
 ├── endpoints.http                         # VS Code REST Client test file
 ├── Architecture.md                        # Architecture deep-dive
@@ -241,8 +240,6 @@ pnpm test
 # Run in watch mode
 pnpm run test:watch
 
-# Run with coverage report
-pnpm run test:coverage
 ```
 
 Tests use **Vitest** with fully mocked Prisma so no database connection is needed.

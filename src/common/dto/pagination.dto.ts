@@ -21,7 +21,7 @@ export class PaginationQueryDto {
 
 export interface PaginatedResult<T> {
   items: T[];
-  meta: {
+  pagination: {
     total: number;
     page: number;
     limit: number;

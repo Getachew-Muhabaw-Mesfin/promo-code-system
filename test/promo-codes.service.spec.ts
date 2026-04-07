@@ -121,9 +121,9 @@ describe('PromoCodesService', () => {
       const result = await service.findAll({ page: 1, limit: 10 });
 
       expect(result.items).toHaveLength(2);
-      expect(result.meta.total).toBe(2);
-      expect(result.meta.page).toBe(1);
-      expect(result.meta.hasNext).toBe(false);
+      expect(result.pagination.total).toBe(2);
+      expect(result.pagination.page).toBe(1);
+      expect(result.pagination.hasNext).toBe(false);
     });
   });
 
