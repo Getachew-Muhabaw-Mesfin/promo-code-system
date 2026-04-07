@@ -28,24 +28,35 @@ export class HttpExceptionFilter implements ExceptionFilter {
 
       if (typeof exceptionResponse === 'string') {
         message = exceptionResponse;
-      } else if (typeof exceptionResponse === 'object') {
-        const res = exceptionResponse as Record<string, any>;
-        if (Array.isArray(res.message)) {
-          errors = res.message;
+      } else if (
+        typeof exceptionResponse === 'object' &&
+        exceptionResponse !== null
+      ) {
+        const res = exceptionResponse as Record<string, unknown>;
+
+        if (typeof res.message === 'string') {
+          message = res.message;
+        } else if (Array.isArray(res.message)) {
+          errors = res.message.filter((m) => typeof m === 'string');
           message = 'Validation failed';
+        } else {
+          message = exception.message;
         }
       }
     } else if (exception instanceof Prisma.PrismaClientKnownRequestError) {
-      if (exception.code === 'P2002') {
-        status = HttpStatus.CONFLICT;
-        message = 'A record with this unique field already exists';
-      } else if (exception.code === 'P2025') {
-        status = HttpStatus.NOT_FOUND;
-        message = 'Record not found';
-      } else {
-        this.logger.error(
-          `Prisma error ${exception.code}: ${exception.message}`,
-        );
+      switch (exception.code) {
+        case 'P2002':
+          status = HttpStatus.CONFLICT;
+          message = 'A record with this unique field already exists';
+          break;
+        case 'P2025':
+          status = HttpStatus.NOT_FOUND;
+          message = 'Record not found';
+          break;
+        default:
+          this.logger.error(
+            `Prisma error ${exception.code}: ${exception.message}`,
+          );
       }
     } else if (exception instanceof Prisma.PrismaClientValidationError) {
       status = HttpStatus.BAD_REQUEST;
