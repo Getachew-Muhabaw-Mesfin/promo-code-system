@@ -1,0 +1,257 @@
+# Promo Code API — VS Code REST Client
+# Install: https://marketplace.visualstudio.com/items?itemName=humao.rest-client
+# Usage: Click "Send Request" above any request block
+
+@baseUrl = http://localhost:5000/api/v1
+@contentType = application/json
+
+# ════════════════════════════════════════════════════════════════════════════
+# PROMO CODES
+# ════════════════════════════════════
+
+### ── Create a promo code ──────────────────────────────────────────────────
+# Creates a new promo code. Code must be uppercase alphanumeric.
+# Returns 201 with the created entity (including derived fields).
+POST {{baseUrl}}/promo-codes
+Content-Type: {{contentType}}
+
+{
+  "code": "SUMMER29",
+  "discount": 25,
+  "activationLimit": 50,
+  "expiresAt": "2026-12-31T23:59:59.000Z"
+}
+
+###
+
+### ── Create another promo code (limited) ──────────────────────────────────
+POST {{baseUrl}}/promo-codes
+Content-Type: {{contentType}}
+
+{
+  "code": "FLASH10",
+  "discount": 10,
+  "activationLimit": 2,
+  "expiresAt": "2026-06-30T23:59:59.000Z"
+}
+
+###
+
+### ── 409: Duplicate code ───────────────────────────────────────────────────
+# Should return 409 Conflict if SUMMER25 already exists.
+POST {{baseUrl}}/promo-codes
+Content-Type: {{contentType}}
+
+{
+  "code": "SUMMER25",
+  "discount": 10,
+  "activationLimit": 10,
+  "expiresAt": "2026-12-31T23:59:59.000Z"
+}
+
+###
+
+### ── 400: Expiry date in the past ─────────────────────────────────────────
+POST {{baseUrl}}/promo-codes
+Content-Type: {{contentType}}
+
+{
+  "code": "OLDCODE",
+  "discount": 10,
+  "activationLimit": 10,
+  "expiresAt": "2020-01-01T00:00:00.000Z"
+}
+
+###
+
+### ── 400: Validation errors ───────────────────────────────────────────────
+# Discount > 100, lowercase code — should return 400 with errors array.
+POST {{baseUrl}}/promo-codes
+Content-Type: {{contentType}}
+
+{
+  "code": "invalid code!",
+  "discount": 150,
+  "activationLimit": 0,
+  "expiresAt": "not-a-date"
+}
+
+###
+
+### ── List all promo codes (page 1, limit 10) ──────────────────────────────
+GET {{baseUrl}}/promo-codes?page=1&limit=10
+Content-Type: {{contentType}}
+
+###
+
+### ── List active promo codes only ─────────────────────────────────────────
+# activeOnly=true filters out expired and fully-exhausted codes
+GET {{baseUrl}}/promo-codes?activeOnly=true&page=1&limit=20
+Content-Type: {{contentType}}
+
+###
+
+### ── Search promo codes by code fragment ──────────────────────────────────
+GET {{baseUrl}}/promo-codes?search=SUMMER
+Content-Type: {{contentType}}
+
+###
+
+### ── Get promo code by ID ──────────────────────────────────────────────────
+# Replace <id> with a UUID returned from a previous Create or List call
+# @name getById
+GET {{baseUrl}}/promo-codes/REPLACE_WITH_UUID
+Content-Type: {{contentType}}
+
+###
+
+### ── Get promo code by code string ────────────────────────────────────────
+GET {{baseUrl}}/promo-codes/code/SUMMER25
+Content-Type: {{contentType}}
+
+###
+
+### ── 404: Non-existent promo code ─────────────────────────────────────────
+GET {{baseUrl}}/promo-codes/00000000-0000-0000-0000-000000000000
+Content-Type: {{contentType}}
+
+###
+
+### ── Delete a promo code ───────────────────────────────────────────────────
+# Replace <id> with a real UUID. Also deletes all related activations (cascade).
+DELETE {{baseUrl}}/promo-codes/REPLACE_WITH_UUID
+Content-Type: {{contentType}}
+
+###
+
+
+# ════════════════════════════════════════════════════════════════════════════
+# ACTIVATIONS
+# ════════════════════════════════════════════════════════════════════════════
+
+### ── Activate a promo code ────────────────────────────────────────────────
+# First-time activation for alice@example.com — should return 201.
+POST {{baseUrl}}/activations
+Content-Type: {{contentType}}
+
+{
+  "email": "alice@example.com",
+  "code": "SUMMER25"
+}
+
+###
+
+### ── Activate same code with a different email ────────────────────────────
+POST {{baseUrl}}/activations
+Content-Type: {{contentType}}
+
+{
+  "email": "bob@example.com",
+  "code": "SUMMER25"
+}
+
+###
+
+### ── 409: Same email activating the same code again ──────────────────────
+# Should return 409 Conflict.
+POST {{baseUrl}}/activations
+Content-Type: {{contentType}}
+
+{
+  "email": "alice@example.com",
+  "code": "SUMMER25"
+}
+
+###
+
+### ── Exhaust FLASH10 (limit=2): first activation ──────────────────────────
+POST {{baseUrl}}/activations
+Content-Type: {{contentType}}
+
+{
+  "email": "user1@example.com",
+  "code": "FLASH10"
+}
+
+###
+
+### ── Exhaust FLASH10 (limit=2): second activation ─────────────────────────
+POST {{baseUrl}}/activations
+Content-Type: {{contentType}}
+
+{
+  "email": "user2@example.com",
+  "code": "FLASH10"
+}
+
+###
+
+### ── 422: Limit reached — third attempt should fail ──────────────────────
+POST {{baseUrl}}/activations
+Content-Type: {{contentType}}
+
+{
+  "email": "user3@example.com",
+  "code": "FLASH10"
+}
+
+###
+
+### ── 404: Non-existent promo code ─────────────────────────────────────────
+POST {{baseUrl}}/activations
+Content-Type: {{contentType}}
+
+{
+  "email": "someone@example.com",
+  "code": "DOESNOTEXIST"
+}
+
+###
+
+### ── 400: Invalid email ─────────────────────────────────────────────────────
+POST {{baseUrl}}/activations
+Content-Type: {{contentType}}
+
+{
+  "email": "not-an-email",
+  "code": "SUMMER25"
+}
+
+###
+
+### ── List all activations ──────────────────────────────────────────────────
+GET {{baseUrl}}/activations?page=1&limit=20
+Content-Type: {{contentType}}
+
+###
+
+### ── Filter activations by email ──────────────────────────────────────────
+GET {{baseUrl}}/activations?email=alice@example.com
+Content-Type: {{contentType}}
+
+###
+
+### ── Filter activations by promo code ID ──────────────────────────────────
+# Replace <promoCodeId> with a real UUID from the promo codes list
+GET {{baseUrl}}/activations?promoCodeId=REPLACE_WITH_UUID
+Content-Type: {{contentType}}
+
+###
+
+### ── Get activation by ID ──────────────────────────────────────────────────
+GET {{baseUrl}}/activations/REPLACE_WITH_UUID
+Content-Type: {{contentType}}
+
+###
+
+### ── Get all activations for a specific email (shortcut endpoint) ──────────
+GET {{baseUrl}}/activations/by-email/alice@example.com
+Content-Type: {{contentType}}
+
+###
+
+### ── Get all activations for a specific promo code (shortcut endpoint) ─────
+GET {{baseUrl}}/activations/by-promo/REPLACE_WITH_UUID
+Content-Type: {{contentType}}
+
+###
