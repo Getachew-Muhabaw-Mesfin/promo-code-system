@@ -1,0 +1,33 @@
+version: '3.9'
+
+services:
+  db:
+    image: postgres:17-alpine
+    container_name: promo-db
+    restart: always
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-admin}
+      POSTGRES_DB: ${POSTGRES_DB:-PromoCodeSystem}
+    ports:
+      - '5432:5432'
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  app:
+    build: .
+    container_name: promo-api
+    depends_on:
+      - db
+    ports:
+      - '${PORT:-5000}:5000'
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: ${DATABASE_URL:-postgresql://postgres:admin@db:5432/PromoCodeSystem}
+      PORT: ${PORT:-5000}
+      NODE_ENV: ${NODE_ENV:-development}
+    command: sh -c "pnpm exec prisma migrate deploy && pnpm run start"
+
+volumes:
+  postgres_data:
